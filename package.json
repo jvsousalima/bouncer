@@ -1,0 +1,28 @@
+{
+  "name": "bouncer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Finds the RemoteEvents an exploiter could abuse in a Roblox game, and proves it by running the attack",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite --port 5175 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "bundle": "tsx scripts/bundle.ts",
+    "check": "tsx src/cli.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource-variable/big-shoulders": "^5.3.1",
+    "@fontsource-variable/red-hat-mono": "^5.3.1",
+    "@fontsource-variable/red-hat-text": "^5.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

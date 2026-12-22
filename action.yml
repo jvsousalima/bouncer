@@ -1,0 +1,19 @@
+name: Bouncer for RemoteEvents
+description: Attacks the RemoteEvents in a Roblox project the way an exploiter would, and comments on the lines that let someone through
+author: João Victor Sousa
+branding:
+  icon: shield
+  color: green
+inputs:
+  path:
+    description: Folder with the Luau code, from the root of the repository
+    default: .
+  fail:
+    description: Mark the check as failed when the pull request lets someone through (true or false)
+    default: 'true'
+  token:
+    description: Token used to comment on the pull request
+    default: ${{ github.token }}
+runs:
+  using: node24
+  main: action/index.js
