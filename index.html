@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Bouncer: see who gets past your RemoteEvents</title>
+    <title data-pt="Bouncer: veja quem passa pelos seus RemoteEvents">Bouncer: see who gets past your RemoteEvents</title>
     <meta name="description" content="Paste a Roblox server script. Bouncer runs it, attacks every remote the way an exploiter would, and shows which messages got through." />
     <meta property="og:title" content="Bouncer: see who gets past your RemoteEvents" />
     <meta property="og:description" content="Paste a Roblox server script. Bouncer runs it, attacks every remote the way an exploiter would, and shows which messages got through." />
@@ -14,6 +14,8 @@
     <meta property="og:image:height" content="628" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0d4d40" />
+    <link rel="alternate" hreflang="en" href="https://bouncer-luau.vercel.app" />
+    <link rel="alternate" hreflang="pt-BR" href="https://bouncer-luau.vercel.app/?lang=pt" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <script type="module" src="/src/page/main.ts"></script>
   </head>
@@ -21,40 +23,44 @@
     <header>
       <strong class="brand">Bouncer</strong>
       <nav>
-        <a href="#pull-requests">Use it on pull requests</a>
+        <a href="#pull-requests" data-pt="Use nos pull requests">Use it on pull requests</a>
         <a href="https://github.com/jvsousalima/bouncer">GitHub</a>
+        <span class="language" role="group" aria-label="Language" data-pt-label="Idioma">
+          <button type="button" value="en" lang="en" aria-pressed="true">English</button>
+          <button type="button" value="pt" lang="pt-BR" aria-pressed="false">PT-BR</button>
+        </span>
       </nav>
-      <h1>See who gets past your RemoteEvents</h1>
-      <p>Paste a Roblox server script. Bouncer runs it, attacks every remote the way an exploiter would, and shows which messages got through.</p>
+      <h1 data-pt="Veja quem passa pelos seus RemoteEvents">See who gets past your RemoteEvents</h1>
+      <p data-pt="Cole um script de servidor do Roblox. O Bouncer executa o código, ataca cada remote como um exploiter atacaria e mostra quais mensagens passaram.">Paste a Roblox server script. Bouncer runs it, attacks every remote the way an exploiter would, and shows which messages got through.</p>
     </header>
 
     <main>
-      <section id="code" aria-label="Your code">
+      <section id="code" aria-label="Your code" data-pt-label="Seu código">
         <div class="tools">
-          <div id="examples" role="group" aria-label="Examples"></div>
+          <div id="examples" role="group" aria-label="Examples" data-pt-label="Exemplos"></div>
           <div>
-            <label class="button">Open a project<input type="file" id="folder" webkitdirectory multiple /></label>
-            <button type="button" id="share">Copy link</button>
+            <label class="button"><span data-pt="Abrir um projeto">Open a project</span><input type="file" id="folder" webkitdirectory multiple /></label>
+            <button type="button" id="share" data-pt="Copiar link">Copy link</button>
           </div>
         </div>
-        <select id="files" aria-label="File" hidden></select>
+        <select id="files" aria-label="File" data-pt-label="Arquivo" hidden></select>
         <div id="editor">
           <div id="gutter" aria-hidden="true"></div>
           <div class="text">
             <pre id="paint" aria-hidden="true"></pre>
-            <textarea id="source" aria-label="Server script, in Luau" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"></textarea>
+            <textarea id="source" aria-label="Server script, in Luau" data-pt-label="Script do servidor, em Luau" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"></textarea>
           </div>
         </div>
-        <p class="private">Everything runs in this page. Your code is not sent anywhere.</p>
+        <p class="private" data-pt="Tudo roda nesta página. Seu código não é enviado para lugar nenhum.">Everything runs in this page. Your code is not sent anywhere.</p>
       </section>
 
-      <section id="door" aria-label="Result">
+      <section id="door" aria-label="Result" data-pt-label="Resultado">
         <div class="verdict">
           <h2 id="verdict" role="status"></h2>
           <ul class="key">
-            <li class="breach">Got through</li>
-            <li class="accepted">Did what it should</li>
-            <li class="refused">Turned away</li>
+            <li class="breach" data-pt="Passou">Got through</li>
+            <li class="accepted" data-pt="Fez o que devia">Did what it should</li>
+            <li class="refused" data-pt="Barrada">Turned away</li>
           </ul>
         </div>
         <div id="remotes"></div>
@@ -62,31 +68,31 @@
     </main>
 
     <section id="how">
-      <h2>It runs the attack instead of searching for bad words</h2>
-      <p>Bouncer has its own Luau interpreter. It starts your server code in a simulated game, finds the functions connected to remotes, and calls each one with arguments picked while the code runs: when a handler compares <code>itemName</code> with a table of items, it tries the names in that table; when it multiplies <code>quantity</code>, it tries a negative one, a huge one and <code>0/0</code>.</p>
-      <p>A message only counts as a problem when something changed that should not have. That is why a check that works leaves no warning, whatever way you wrote it.</p>
-      <h3>What it looks for</h3>
+      <h2 data-pt="Ele executa o ataque em vez de procurar palavras suspeitas">It runs the attack instead of searching for bad words</h2>
+      <p data-pt="O Bouncer tem o próprio interpretador de Luau. Ele inicia o código do seu servidor em um jogo simulado, acha as funções ligadas aos remotes e chama cada uma com argumentos escolhidos enquanto o código roda: quando a função compara <code>itemName</code> com uma tabela de itens, ele tenta os nomes dessa tabela; quando ela multiplica <code>quantity</code>, ele tenta um número negativo, um enorme e <code>0/0</code>.">Bouncer has its own Luau interpreter. It starts your server code in a simulated game, finds the functions connected to remotes, and calls each one with arguments picked while the code runs: when a handler compares <code>itemName</code> with a table of items, it tries the names in that table; when it multiplies <code>quantity</code>, it tries a negative one, a huge one and <code>0/0</code>.</p>
+      <p data-pt="Uma mensagem só conta como problema quando mudou algo que não devia ter mudado. Por isso uma verificação que funciona não deixa nenhum aviso, seja qual for o jeito que você escreveu.">A message only counts as a problem when something changed that should not have. That is why a check that works leaves no warning, whatever way you wrote it.</p>
+      <h3 data-pt="O que ele procura">What it looks for</h3>
       <ul id="rules">
-        <li><b>Negative amounts</b> that turn a price into a payment</li>
-        <li><b>NaN</b>, which gets past every comparison</li>
-        <li><b>Amounts, damage or fields</b> picked by the player</li>
-        <li><b>Free rewards</b> that can be asked for hundreds of times a second</li>
-        <li><b>Two messages at once</b>, while the first one waits for a DataStore</li>
-        <li><b>Purchases</b> that never look at the balance</li>
-        <li><b>Loops</b> that freeze the server for as long as the player wants</li>
-        <li><b>Destroying, kicking or changing</b> whatever the player points at</li>
-        <li><b>Hits</b> with no distance check, or one that trusts the sender's position</li>
-        <li><b>Saves, addresses and code</b> that come from the message</li>
-        <li><b>Text</b> repeated to other players without the filter</li>
+        <li data-pt="<b>Quantidades negativas</b> que transformam um preço em pagamento"><b>Negative amounts</b> that turn a price into a payment</li>
+        <li data-pt="<b>NaN</b>, que passa por qualquer comparação"><b>NaN</b>, which gets past every comparison</li>
+        <li data-pt="<b>Quantidades, dano ou campos</b> escolhidos pelo jogador"><b>Amounts, damage or fields</b> picked by the player</li>
+        <li data-pt="<b>Recompensas grátis</b> que podem ser pedidas centenas de vezes por segundo"><b>Free rewards</b> that can be asked for hundreds of times a second</li>
+        <li data-pt="<b>Duas mensagens ao mesmo tempo</b>, enquanto a primeira espera um DataStore"><b>Two messages at once</b>, while the first one waits for a DataStore</li>
+        <li data-pt="<b>Compras</b> que nunca olham o saldo"><b>Purchases</b> that never look at the balance</li>
+        <li data-pt="<b>Loops</b> que travam o servidor pelo tempo que o jogador quiser"><b>Loops</b> that freeze the server for as long as the player wants</li>
+        <li data-pt="<b>Destruir, expulsar ou mudar</b> qualquer coisa que o jogador apontar"><b>Destroying, kicking or changing</b> whatever the player points at</li>
+        <li data-pt="<b>Golpes</b> sem verificação de distância, ou com uma que confia na posição de quem enviou"><b>Hits</b> with no distance check, or one that trusts the sender's position</li>
+        <li data-pt="<b>Saves, endereços e código</b> que vêm da mensagem"><b>Saves, addresses and code</b> that come from the message</li>
+        <li data-pt="<b>Texto</b> repetido para outros jogadores sem o filtro"><b>Text</b> repeated to other players without the filter</li>
       </ul>
-      <h3>What it cannot see</h3>
-      <p>Anything that only exists in Studio, such as scripts and values inside the place file, and logic mistakes that are not about trust, such as a price that is too low. It is one more reviewer, not a guarantee.</p>
+      <h3 data-pt="O que ele não vê">What it cannot see</h3>
+      <p data-pt="O que só existe no Studio, como scripts e valores dentro do arquivo do lugar, e erros de lógica que não têm a ver com confiança, como um preço baixo demais. É mais um revisor, não uma garantia.">Anything that only exists in Studio, such as scripts and values inside the place file, and logic mistakes that are not about trust, such as a price that is too low. It is one more reviewer, not a guarantee.</p>
     </section>
 
     <section id="pull-requests">
       <div>
-        <h2>Put it at the door of your repository</h2>
-        <p>As a GitHub Action, it reviews each pull request and comments on the line that lets someone through. It compares with the branch you are merging into, so it only speaks about what the pull request brings.</p>
+        <h2 data-pt="Coloque na porta do seu repositório">Put it at the door of your repository</h2>
+        <p data-pt="Como GitHub Action, ele revisa cada pull request e comenta na linha que deixa alguém passar. Ele compara com a branch de destino, então só fala do que o pull request traz. Os comentários são em inglês.">As a GitHub Action, it reviews each pull request and comments on the line that lets someone through. It compares with the branch you are merging into, so it only speaks about what the pull request brings.</p>
       </div>
       <figure>
         <figcaption>.github/workflows/bouncer.yml</figcaption>
@@ -102,10 +108,10 @@ jobs:
         with:
           fetch-depth: 0
       - uses: jvsousalima/bouncer@v1</code></pre>
-        <button type="button" id="copy-workflow">Copy</button>
+        <button type="button" id="copy-workflow" data-pt="Copiar">Copy</button>
       </figure>
     </section>
 
-    <footer>Made by <a href="https://github.com/jvsousalima">João Victor Sousa</a></footer>
+    <footer><span data-pt="Feito por">Made by</span> <a href="https://github.com/jvsousalima">João Victor Sousa</a></footer>
   </body>
 </html>

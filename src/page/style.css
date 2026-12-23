@@ -53,7 +53,9 @@ header {
   align-items: center;
 }
 .brand { font-size: 1.9rem; font-weight: 850; }
-nav { display: flex; gap: 24px; }
+nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.language { display: flex; gap: 6px; }
+.language button { padding: 4px 10px; min-height: 34px; }
 h1 {
   grid-column: 1 / -1;
   font-size: clamp(3rem, 7.6vw, 7.2rem);
@@ -184,6 +186,9 @@ select[hidden] { display: none; }
 .change .what { flex-basis: 100%; font-family: var(--mono); font-size: 0.9rem; font-weight: 500; line-height: 1.5; color: var(--soft); }
 .change .from { color: var(--soft); }
 .change .from::after { content: ' to'; font-family: 'Red Hat Text Variable', sans-serif; font-size: 1rem; font-weight: 500; margin-left: 14px; }
+/* Portuguese has more letters below and above the line. */
+html[lang='pt-BR'] h1 { line-height: 0.98; }
+html[lang='pt-BR'] .change .from::after { content: ' para'; }
 .change .to { color: var(--rope); overflow-wrap: anywhere; }
 .advice { font-weight: 600; }
 .finding .code { background: var(--mint); padding: 12px 14px; border-radius: 3px; }
@@ -234,6 +239,7 @@ footer { padding: 32px var(--side) 40px; }
   header { gap: 28px 20px; padding-bottom: 28px; }
   nav { gap: 16px; font-size: 0.94rem; }
   nav a:first-child { display: none; }
+  .language button { padding: 4px 8px; }
   .finding { padding: 18px; }
 }
 @media (pointer: coarse) {

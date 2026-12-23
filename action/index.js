@@ -3,6 +3,10 @@
 // src/action/run.ts
 import { appendFileSync, readFileSync } from "node:fs";
 
+// src/language.ts
+var now = "en";
+var t = (en, pt) => now === "pt" ? pt : en;
+
 // src/engine/judge.ts
 var ORDER = ["critical", "high", "medium", "low"];
 var severityOf = (draft) => ORDER.indexOf(draft.severity);
@@ -16,7 +20,8 @@ function numberSent(args, roots) {
   }
   return null;
 }
-var show = (n) => n === null ? "nothing" : Number.isNaN(n) ? "NaN" : !Number.isFinite(n) ? n > 0 ? "infinity" : "-infinity" : n.toLocaleString("en-US");
+var show = (n) => n === null ? t("nothing", "nada") : Number.isNaN(n) ? "NaN" : !Number.isFinite(n) ? n > 0 ? t("infinity", "infinito") : t("-infinity", "-infinito") : n.toLocaleString(t("en-US", "pt-BR"));
+var moves = (label, before, after) => t(`${label} goes from ${show(before)} to ${show(after)}`, `${label} passa de ${show(before)} para ${show(after)}`);
 var guard = (name) => `if type(${name}) ~= "number" or ${name} % 1 ~= 0 or ${name} < 1 or ${name} > 100 then return end`;
 function judge(run2) {
   const drafts = [];
@@ -34,9 +39,9 @@ function judge(run2) {
         line: run2.stop.line,
         file: run2.stop.file,
         label: root.name,
-        title: "One message freezes the server",
-        detail: `The loop runs as many times as ${root.name} says. Nobody in the server can play until Roblox stops the script, and the message can be sent again right after.`,
-        fix: `Refuse ${root.name} when it is above the most a player could need.`,
+        title: t("One message freezes the server", "Uma mensagem trava o servidor"),
+        detail: t(`The loop runs as many times as ${root.name} says. Nobody in the server can play until Roblox stops the script, and the message can be sent again right after.`, `O loop roda quantas vezes ${root.name} mandar. Ninguém no servidor consegue jogar até o Roblox parar o script, e a mensagem pode ser enviada de novo logo depois.`),
+        fix: t(`Refuse ${root.name} when it is above the most a player could need.`, `Recuse ${root.name} acima do máximo de que um jogador precisaria.`),
         code: guard(root.name),
         above: ""
       });
@@ -52,7 +57,7 @@ function judge(run2) {
       const grows = effect.kind === "grant" ? (after ?? 0) >= 1e3 : before !== null && after !== null && after - before >= 1e3;
       if (root && sent !== null && (effect.worth || effect.relative)) {
         const group = `number:${root.name}`;
-        const change = effect.kind === "grant" ? `${label} receives ${show(after)}` : `${label} goes from ${show(before)} to ${show(after)}`;
+        const change = effect.kind === "grant" ? `${label} ${t("receives", "recebe")} ${show(after)}` : moves(label, before, after);
         if (Number.isNaN(after) && Number.isNaN(sent)) {
           drafts.push({
             ...shared,
@@ -60,9 +65,9 @@ function judge(run2) {
             severity: effect.worth ? "high" : "medium",
             order: 3,
             group,
-            title: `NaN gets past every check on ${root.name}`,
-            detail: `0/0 is a number that is not smaller, larger or equal to anything, so no comparison refuses it. ${change}${label.endsWith(".Value") ? ", or to 0 if it is an IntValue" : ""}.`,
-            fix: "Refuse anything that is not a whole number inside the range you expect.",
+            title: t(`NaN gets past every check on ${root.name}`, `NaN passa por todas as verificações de ${root.name}`),
+            detail: `${t("0/0 is a number that is not smaller, larger or equal to anything, so no comparison refuses it.", "0/0 é um número que não é menor, maior nem igual a nada, então nenhuma comparação o recusa.")} ${change}${label.endsWith(".Value") ? t(", or to 0 if it is an IntValue", ", ou para 0 se for um IntValue") : ""}.`,
+            fix: t("Refuse anything that is not a whole number inside the range you expect.", "Recuse tudo o que não for um número inteiro dentro da faixa que você espera."),
             code: guard(root.name),
             above: ""
           });
@@ -73,9 +78,9 @@ function judge(run2) {
             severity: "critical",
             order: 1,
             group,
-            title: `A negative ${root.name} pays the player`,
-            detail: `The cost becomes negative too, so taking it away adds to it. ${change}.`,
-            fix: `Refuse ${root.name} below 1 before working out the price.`,
+            title: t(`A negative ${root.name} pays the player`, `Um ${root.name} negativo dá dinheiro ao jogador`),
+            detail: `${t("The cost becomes negative too, so taking it away adds to it.", "O custo também fica negativo, então descontar acaba somando.")} ${change}.`,
+            fix: t(`Refuse ${root.name} below 1 before working out the price.`, `Recuse ${root.name} abaixo de 1 antes de calcular o preço.`),
             code: guard(root.name),
             above: ""
           });
@@ -86,9 +91,9 @@ function judge(run2) {
             severity: effect.worth ? "critical" : "high",
             order: 0,
             group,
-            title: "The player picks how much they get",
-            detail: `Whatever arrives is added as it is. ${change}.`,
-            fix: "Let the player say what they did, and work out the amount on the server.",
+            title: t("The player picks how much they get", "O jogador escolhe quanto ganha"),
+            detail: `${t("Whatever arrives is added as it is.", "O que chega é somado do jeito que veio.")} ${change}.`,
+            fix: t("Let the player say what they did, and work out the amount on the server.", "Deixe o jogador dizer o que fez e calcule a quantidade no servidor."),
             code: null
           });
         }
@@ -102,9 +107,9 @@ function judge(run2) {
           severity: anyValue ? "high" : "medium",
           order: 4,
           group: `field:${key.name}`,
-          title: anyValue ? "The player picks which field changes, and to what" : "The player can create any field",
-          detail: anyValue ? `${label} accepts every name, including the ones that hold money or levels.` : `${label} accepts every name, so a script can fill it until the save is too big or the server runs out of memory.`,
-          fix: `Keep a list of the names a player can use and refuse the rest.`,
+          title: anyValue ? t("The player picks which field changes, and to what", "O jogador escolhe qual campo muda, e para quê") : t("The player can create any field", "O jogador pode criar qualquer campo"),
+          detail: anyValue ? t(`${label} accepts every name, including the ones that hold money or levels.`, `${label} aceita qualquer nome, inclusive os que guardam dinheiro ou nível.`) : t(`${label} accepts every name, so a script can fill it until the save is too big or the server runs out of memory.`, `${label} aceita qualquer nome, então um script pode encher isso até o save ficar grande demais ou o servidor ficar sem memória.`),
+          fix: t(`Keep a list of the names a player can use and refuse the rest.`, `Tenha uma lista dos nomes que o jogador pode usar e recuse o resto.`),
           code: `if type(${key.name}) ~= "string" or not ALLOWED[${key.name}] then return end`,
           above: "local ALLOWED = { Music = true, Effects = true }"
         });
@@ -121,9 +126,9 @@ function judge(run2) {
             severity: "high",
             order: Number.isNaN(sent) || sent < 0 ? 3 : 1,
             group: `damage:${root.name}`,
-            title: "The player decides how much damage they do",
-            detail: Number.isNaN(sent) ? `${label} receives NaN. Health becomes NaN and no later hit can change it, so that character cannot be killed by damage.` : sent < 0 ? `${label} receives ${show(after)}, which heals instead of hurting.` : `${label} receives ${show(after)}: any character dies in one hit.`,
-            fix: "Look the damage up on the server, from the weapon the player is holding."
+            title: t("The player decides how much damage they do", "O jogador decide quanto dano causa"),
+            detail: Number.isNaN(sent) ? t(`${label} receives NaN. Health becomes NaN and no later hit can change it, so that character cannot be killed by damage.`, `${label} recebe NaN. A vida vira NaN e nenhum golpe depois consegue mudar isso, então esse personagem não morre mais por dano.`) : sent < 0 ? t(`${label} receives ${show(after)}, which heals instead of hurting.`, `${label} recebe ${show(after)}, que cura em vez de machucar.`) : t(`${label} receives ${show(after)}: any character dies in one hit.`, `${label} recebe ${show(after)}: qualquer personagem morre com um golpe.`),
+            fix: t("Look the damage up on the server, from the weapon the player is holding.", "Busque o dano no servidor, pela arma que o jogador está segurando.")
           });
         }
       }
@@ -136,24 +141,24 @@ function judge(run2) {
           severity: "medium",
           order: 5,
           group: `range:${picked.name}`,
-          title: "Hits land from any distance",
-          detail: `The server never compares where the player is with where ${picked.name} is, so everyone in the map can be hit at once.`,
-          fix: `Measure the distance on the server before accepting the hit.`,
+          title: t("Hits land from any distance", "Os golpes acertam de qualquer distância"),
+          detail: t(`The server never compares where the player is with where ${picked.name} is, so everyone in the map can be hit at once.`, `O servidor nunca compara onde o jogador está com onde ${picked.name} está, então dá para acertar todo mundo do mapa de uma vez.`),
+          fix: t(`Measure the distance on the server before accepting the hit.`, `Meça a distância no servidor antes de aceitar o golpe.`),
           code: `if (root.Position - targetRoot.Position).Magnitude > MAX_REACH then return end`
         });
       }
     }
     if (picked && (effect.kind === "kick" || picked.vetted === null && (effect.kind === "destroy" || effect.kind === "edit"))) {
-      const what = { destroy: "destroyed", kick: "kicked", edit: "changed" }[effect.kind];
+      const what = { destroy: t("destroyed", "destruído"), kick: t("kicked", "expulso"), edit: t("changed", "mudado") }[effect.kind];
       drafts.push({
         ...shared,
         rule: `target-${effect.kind}`,
         severity: effect.kind === "edit" ? "medium" : "high",
         order: 4,
         group: `target:${picked.name}`,
-        title: effect.kind === "kick" ? "Any player can kick any other" : `The player picks what gets ${what}`,
-        detail: `${label} acts on ${picked.name} without asking if this player may do that. It works on any object they can see, including the map and other players.`,
-        fix: effect.kind === "kick" ? "Check that the sender is an admin, on the server." : `Check that ${picked.name} is in the folder you expect, or belongs to the player.`,
+        title: effect.kind === "kick" ? t("Any player can kick any other", "Qualquer jogador pode expulsar qualquer outro") : t(`The player picks what gets ${what}`, `O jogador escolhe o que é ${what}`),
+        detail: t(`${label} acts on ${picked.name} without asking if this player may do that. It works on any object they can see, including the map and other players.`, `${label} age em ${picked.name} sem perguntar se este jogador pode fazer isso. Funciona com qualquer objeto que ele veja, inclusive o mapa e outros jogadores.`),
+        fix: effect.kind === "kick" ? t("Check that the sender is an admin, on the server.", "Confira no servidor se quem enviou é admin.") : t(`Check that ${picked.name} is in the folder you expect, or belongs to the player.`, `Confira se ${picked.name} está na pasta que você espera ou pertence ao jogador.`),
         above: effect.kind === "kick" ? "local ADMINS = { [1] = true }" : null,
         code: effect.kind === "kick" ? "if not ADMINS[player.UserId] then return end" : `if not ${picked.name}:IsDescendantOf(workspace.Pickups) then return end`
       });
@@ -166,9 +171,9 @@ function judge(run2) {
         rule: "code",
         severity: "critical",
         order: 0,
-        title: "The player can run code on the server",
-        detail: `${label} runs whatever ${root.name} says, with every power the server has.`,
-        fix: "Never load code that comes from a player."
+        title: t("The player can run code on the server", "O jogador pode rodar código no servidor"),
+        detail: t(`${label} runs whatever ${root.name} says, with every power the server has.`, `${label} executa o que ${root.name} mandar, com todos os poderes do servidor.`),
+        fix: t("Never load code that comes from a player.", "Nunca carregue código que vem de um jogador.")
       });
     } else if (effect.kind === "url") {
       drafts.push({
@@ -176,9 +181,9 @@ function judge(run2) {
         rule: "url",
         severity: "high",
         order: 2,
-        title: "The player picks the address the server calls",
-        detail: `${label} goes wherever ${root.name} says, using your server and its request limit.`,
-        fix: "Keep the addresses on the server and let the player pick one by name."
+        title: t("The player picks the address the server calls", "O jogador escolhe o endereço que o servidor chama"),
+        detail: t(`${label} goes wherever ${root.name} says, using your server and its request limit.`, `${label} vai aonde ${root.name} mandar, usando o seu servidor e o limite de requisições dele.`),
+        fix: t("Keep the addresses on the server and let the player pick one by name.", "Guarde os endereços no servidor e deixe o jogador escolher um pelo nome.")
       });
     } else if (effect.kind === "save") {
       drafts.push({
@@ -186,9 +191,9 @@ function judge(run2) {
         rule: "save",
         severity: "high",
         order: 2,
-        title: "The player picks which save is used",
-        detail: `${label} uses ${root.name} as the key, so one player can reach the save of another.`,
-        fix: "Build the key from player.UserId.",
+        title: t("The player picks which save is used", "O jogador escolhe qual save é usado"),
+        detail: t(`${label} uses ${root.name} as the key, so one player can reach the save of another.`, `${label} usa ${root.name} como chave, então um jogador alcança o save de outro.`),
+        fix: t("Build the key from player.UserId.", "Monte a chave a partir de player.UserId."),
         code: 'local key = "Player_" .. player.UserId'
       });
     } else if (effect.kind === "broadcast") {
@@ -197,9 +202,9 @@ function judge(run2) {
         rule: "broadcast",
         severity: "medium",
         order: 6,
-        title: "Unfiltered text reaches other players",
-        detail: `${label} repeats ${root.name} to other players as it came. Roblox requires text written by players to be filtered.`,
-        fix: "Pass it through TextService:FilterStringAsync before showing it to anyone."
+        title: t("Unfiltered text reaches other players", "Texto sem filtro chega a outros jogadores"),
+        detail: t(`${label} repeats ${root.name} to other players as it came. Roblox requires text written by players to be filtered.`, `${label} repete ${root.name} para outros jogadores do jeito que veio. O Roblox exige que textos escritos por jogadores sejam filtrados.`),
+        fix: t("Pass it through TextService:FilterStringAsync before showing it to anyone.", "Passe por TextService:FilterStringAsync antes de mostrar a alguém.")
       });
     } else if (effect.kind === "store") {
       drafts.push({
@@ -207,9 +212,9 @@ function judge(run2) {
         rule: "store",
         severity: "high",
         order: 2,
-        title: "The player gets any item they name",
-        detail: `${label} receives ${root.name} as it came, without checking that the item exists or was paid for.`,
-        fix: "Look the item up in a list on the server, and charge for it before adding it.",
+        title: t("The player gets any item they name", "O jogador ganha qualquer item que disser"),
+        detail: t(`${label} receives ${root.name} as it came, without checking that the item exists or was paid for.`, `${label} recebe ${root.name} do jeito que veio, sem conferir se o item existe ou foi pago.`),
+        fix: t("Look the item up in a list on the server, and charge for it before adding it.", "Procure o item em uma lista no servidor e cobre por ele antes de adicionar."),
         code: `local item = ITEMS[${root.name}]
 if not item then return end`
       });
@@ -241,9 +246,9 @@ function repeated(run2, times, start) {
       line: effect.line,
       file: effect.file,
       label: effect.label,
-      title: "A free reward, as many times as they like",
-      detail: isGrant ? `${times} messages in the same instant called ${effect.label} ${times} times. A script can send hundreds each second.` : `${times} messages in the same instant took ${effect.label} from ${show(before)} to ${show(after)}. A script can send hundreds each second.`,
-      fix: "Remember when each player last did this, and refuse it before the time is up.",
+      title: t("A free reward, as many times as they like", "Uma recompensa grátis, quantas vezes quiserem"),
+      detail: isGrant ? t(`${times} messages in the same instant called ${effect.label} ${times} times. A script can send hundreds each second.`, `${times} mensagens no mesmo instante chamaram ${effect.label} ${times} vezes. Um script consegue enviar centenas por segundo.`) : t(`${times} messages in the same instant took ${effect.label} from ${show(before)} to ${show(after)}. A script can send hundreds each second.`, `${times} mensagens no mesmo instante levaram ${effect.label} de ${show(before)} para ${show(after)}. Um script consegue enviar centenas por segundo.`),
+      fix: t("Remember when each player last did this, and refuse it before the time is up.", "Guarde quando cada jogador fez isso pela última vez e recuse antes de o tempo passar."),
       code: "if os.clock() - (lastUse[player.UserId] or -COOLDOWN) < COOLDOWN then return end\nlastUse[player.UserId] = os.clock()",
       above: "local COOLDOWN = 1\nlocal lastUse = {}",
       before: isGrant ? null : before,
@@ -263,9 +268,9 @@ function overspent(run2, cost) {
     line: last.line,
     file: last.file,
     label: last.label,
-    title: "Two quick messages buy twice with the money of one",
-    detail: `The handler waits between checking the money and taking it. A second message arrives in that gap and passes the same check: ${last.label} goes from ${show(cost)} to ${show(last.after)}.`,
-    fix: "Take the money right after checking it, before anything that waits.",
+    title: t("Two quick messages buy twice with the money of one", "Duas mensagens rápidas compram duas vezes com o dinheiro de uma"),
+    detail: `${t("The handler waits between checking the money and taking it. A second message arrives in that gap and passes the same check", "A função espera entre conferir o dinheiro e descontar. Uma segunda mensagem chega nesse intervalo e passa pela mesma verificação")}: ${moves(last.label, cost, last.after)}.`,
+    fix: t("Take the money right after checking it, before anything that waits.", "Desconte o dinheiro logo depois de conferir, antes de qualquer coisa que espere."),
     code: null,
     above: null,
     before: cost,
@@ -287,9 +292,9 @@ function claimedTwice(run2, target) {
     line: target.line,
     file: target.file,
     label: target.label,
-    title: "Two quick messages take the same reward twice",
-    detail: `The handler waits between checking if the reward was taken and writing that down. A second message arrives in that gap and passes the same check: ${target.label} goes from ${show(before)} to ${show(after)}.`,
-    fix: "Note that the player took it right after checking, before anything that waits.",
+    title: t("Two quick messages take the same reward twice", "Duas mensagens rápidas pegam a mesma recompensa duas vezes"),
+    detail: `${t("The handler waits between checking if the reward was taken and writing that down. A second message arrives in that gap and passes the same check", "A função espera entre conferir se a recompensa já foi pega e anotar isso. Uma segunda mensagem chega nesse intervalo e passa pela mesma verificação")}: ${moves(target.label, before, after)}.`,
+    fix: t("Note that the player took it right after checking, before anything that waits.", "Anote que o jogador pegou logo depois de conferir, antes de qualquer coisa que espere."),
     code: null,
     above: null,
     before,
@@ -308,9 +313,9 @@ function unpaid(run2, target) {
     line: debt.line,
     file: debt.file,
     label: debt.label,
-    title: "They can pay with money they do not have",
-    detail: `Nothing checks the balance before taking from it. With 0, ${debt.label} goes to ${show(debt.after)} and the handler carries on.`,
-    fix: "Compare the balance with the price first, and stop when it is not enough.",
+    title: t("They can pay with money they do not have", "Dá para pagar com dinheiro que não tem"),
+    detail: t(`Nothing checks the balance before taking from it. With 0, ${debt.label} goes to ${show(debt.after)} and the handler carries on.`, `Nada confere o saldo antes de descontar. Com 0, ${debt.label} vai para ${show(debt.after)} e a função continua.`),
+    fix: t("Compare the balance with the price first, and stop when it is not enough.", "Compare o saldo com o preço primeiro e pare quando não for suficiente."),
     code: null,
     above: null,
     before: 0,
@@ -417,7 +422,7 @@ var Lexer = class {
     let depth = 0;
     for (; ; ) {
       const token = this.next();
-      if (nested && token.kind === "end") throw new LuauError("This string is never closed.", token.line);
+      if (nested && token.kind === "end") throw new LuauError(t("This string is never closed.", "Este texto entre aspas nunca é fechado."), token.line);
       if (nested && token.text === "}" && token.kind === "symbol" && depth-- === 0) {
         tokens.push({ kind: "end", text: "", start: token.start, end: token.start, line: token.line });
         return tokens;
@@ -439,7 +444,7 @@ var Lexer = class {
     const close = `]${match[1]}]`;
     const from = this.at + match[0].length;
     const to = this.source.indexOf(close, from);
-    if (to === -1) throw new LuauError("This text or comment is never closed.", this.line);
+    if (to === -1) throw new LuauError(t("This text or comment is never closed.", "Este texto ou comentário nunca é fechado."), this.line);
     const text = this.source.slice(from, to);
     this.line += text.split("\n").length - 1;
     this.at = to + close.length;
@@ -498,7 +503,7 @@ var Lexer = class {
       if (value !== null) return token("string", { value });
     }
     const symbol = SYMBOLS.find((text) => source.startsWith(text, start));
-    if (!symbol) throw new LuauError(`Unexpected character: ${char}`, line);
+    if (!symbol) throw new LuauError(`${t("Unexpected character", "Caractere inesperado")}: ${char}`, line);
     this.at += symbol.length;
     return token("symbol");
   }
@@ -508,7 +513,7 @@ var Lexer = class {
     for (; ; ) {
       const char = this.source[this.at];
       if (char === void 0 || char === "\n" && quote !== "`") {
-        throw new LuauError("This string is never closed.", line);
+        throw new LuauError(t("This string is never closed.", "Este texto entre aspas nunca é fechado."), line);
       }
       if (char === quote || quote === "`" && char === "{") return value;
       this.at++;
@@ -520,7 +525,7 @@ var Lexer = class {
       const escape = /x([\da-fA-F]{2})|u\{([\da-fA-F]+)\}|(\d{1,3})|z\s*|\r?\n|[^]/y;
       escape.lastIndex = this.at;
       const match = escape.exec(this.source);
-      if (!match) throw new LuauError("This string is never closed.", line);
+      if (!match) throw new LuauError(t("This string is never closed.", "Este texto entre aspas nunca é fechado."), line);
       this.at += match[0].length;
       this.line += match[0].split("\n").length - 1;
       if (match[1]) value += String.fromCharCode(parseInt(match[1], 16));
@@ -598,8 +603,8 @@ var Parser = class _Parser {
   }
   unexpected(expected) {
     const token = this.peek();
-    const found = token.kind === "end" ? "the end of the code" : `"${token.text}"`;
-    throw new LuauError(expected ? `Expected ${expected}, found ${found}.` : `Did not expect ${found} here.`, token.line);
+    const found = token.kind === "end" ? t("the end of the code", "o fim do código") : `"${token.text}"`;
+    throw new LuauError(expected ? t(`Expected ${expected}, found ${found}.`, `Esperava ${expected} e encontrei ${found}.`) : t(`Did not expect ${found} here.`, `Não esperava ${found} aqui.`), token.line);
   }
   expect(text) {
     const token = this.peek();
@@ -608,7 +613,7 @@ var Parser = class _Parser {
   }
   name() {
     const token = this.peek();
-    if (token.kind !== "name") this.unexpected("a name");
+    if (token.kind !== "name") this.unexpected(t("a name", "um nome"));
     this.at++;
     return token.text;
   }
@@ -617,7 +622,7 @@ var Parser = class _Parser {
     return { start: from.start, end: this.tokens[Math.max(0, this.at - 1)].end, line: from.line };
   }
   nest(read) {
-    if (++this.depth > MAX_DEPTH) throw new LuauError("This code is nested too deeply.", this.peek().line);
+    if (++this.depth > MAX_DEPTH) throw new LuauError(t("This code is nested too deeply.", "Este código tem blocos demais, um dentro do outro."), this.peek().line);
     const result = read();
     this.depth--;
     return result;
@@ -701,11 +706,11 @@ var Parser = class _Parser {
       this.expect("=");
       return { kind: "assign", targets, values: this.expressions(), ...this.span(from) };
     }
-    if (target.kind !== "call") this.unexpected('a call or "="');
+    if (target.kind !== "call") this.unexpected(t('a call or "="', 'uma chamada ou "="'));
     return { kind: "expression", value: target, ...this.span(from) };
   }
   assignable(target) {
-    if (target.kind !== "name" && target.kind !== "index") throw new LuauError("Cannot assign to this.", target.line);
+    if (target.kind !== "name" && target.kind !== "index") throw new LuauError(t("Cannot assign to this.", "Não dá para atribuir um valor a isto."), target.line);
     return target;
   }
   local(from) {
@@ -3553,9 +3558,9 @@ function review(files) {
         order: 9,
         group: `${path}:${String(node.line)}`,
         label: "InvokeClient",
-        title: "The server waits for an answer that may never come",
-        detail: "InvokeClient holds this thread until the player answers. A modified client never does.",
-        fix: "Send a RemoteEvent and let the player answer with another one.",
+        title: t("The server waits for an answer that may never come", "O servidor espera uma resposta que pode nunca chegar"),
+        detail: t("InvokeClient holds this thread until the player answers. A modified client never does.", "InvokeClient segura esta thread até o jogador responder. Um cliente modificado nunca responde."),
+        fix: t("Send a RemoteEvent and let the player answer with another one.", "Envie um RemoteEvent e deixe o jogador responder com outro."),
         code: null,
         above: null,
         before: null,

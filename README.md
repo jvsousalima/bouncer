@@ -2,7 +2,7 @@
 
 Finds the RemoteEvents that an exploiter could abuse in a Roblox game, **and proves it by running the attack**. Give it your server code. It sends each remote the messages a cheater would send, and shows which ones got through and what they changed.
 
-**Live:** https://bouncer-luau.vercel.app
+**Live:** https://bouncer-luau.vercel.app, in English and in [Brazilian Portuguese](https://bouncer-luau.vercel.app/?lang=pt)
 
 ![The shop example. The message BuyItem:FireServer("Sword", -1000) takes the coins from 100 to 100,100](docs/preview.jpg)
 

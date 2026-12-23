@@ -1,3 +1,5 @@
+import { t } from '../language.js';
+
 export type TokenKind = 'name' | 'keyword' | 'number' | 'string' | 'interpolated' | 'symbol' | 'end';
 
 export interface Token {
@@ -53,7 +55,7 @@ class Lexer {
     let depth = 0;
     for (;;) {
       const token = this.next();
-      if (nested && token.kind === 'end') throw new LuauError('This string is never closed.', token.line);
+      if (nested && token.kind === 'end') throw new LuauError(t('This string is never closed.', 'Este texto entre aspas nunca é fechado.'), token.line);
       if (nested && token.text === '}' && token.kind === 'symbol' && depth-- === 0) {
         tokens.push({ kind: 'end', text: '', start: token.start, end: token.start, line: token.line });
         return tokens;
@@ -77,7 +79,7 @@ class Lexer {
     const close = `]${match[1]}]`;
     const from = this.at + match[0].length;
     const to = this.source.indexOf(close, from);
-    if (to === -1) throw new LuauError('This text or comment is never closed.', this.line);
+    if (to === -1) throw new LuauError(t('This text or comment is never closed.', 'Este texto ou comentário nunca é fechado.'), this.line);
     const text = this.source.slice(from, to);
     this.line += text.split('\n').length - 1;
     this.at = to + close.length;
@@ -134,7 +136,7 @@ class Lexer {
       if (value !== null) return token('string', { value });
     }
     const symbol = SYMBOLS.find((text) => source.startsWith(text, start));
-    if (!symbol) throw new LuauError(`Unexpected character: ${char}`, line);
+    if (!symbol) throw new LuauError(`${t('Unexpected character', 'Caractere inesperado')}: ${char}`, line);
     this.at += symbol.length;
     return token('symbol');
   }
@@ -145,7 +147,7 @@ class Lexer {
     for (;;) {
       const char = this.source[this.at];
       if (char === undefined || (char === '\n' && quote !== '`')) {
-        throw new LuauError('This string is never closed.', line);
+        throw new LuauError(t('This string is never closed.', 'Este texto entre aspas nunca é fechado.'), line);
       }
       if (char === quote || (quote === '`' && char === '{')) return value;
       this.at++;
@@ -157,7 +159,7 @@ class Lexer {
       const escape = /x([\da-fA-F]{2})|u\{([\da-fA-F]+)\}|(\d{1,3})|z\s*|\r?\n|[^]/y;
       escape.lastIndex = this.at;
       const match = escape.exec(this.source);
-      if (!match) throw new LuauError('This string is never closed.', line);
+      if (!match) throw new LuauError(t('This string is never closed.', 'Este texto entre aspas nunca é fechado.'), line);
       this.at += match[0].length;
       this.line += match[0].split('\n').length - 1;
       if (match[1]) value += String.fromCharCode(parseInt(match[1], 16));

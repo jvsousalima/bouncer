@@ -1,3 +1,4 @@
+import { t } from '../language.js';
 import type { Registration } from './interpreter.js';
 import { claimedTwice, gainedAgain, judge, overspent, repeated, severityOf, unpaid, type Draft, type Finding, type RunResult } from './judge.js';
 import { visit, Project, remoteName, type SourceFile } from './project.js';
@@ -335,9 +336,9 @@ export function review(files: SourceFile[]): Report {
       if (node.kind !== 'call' || node.method !== 'InvokeClient') return;
       findings.push({
         rule: 'invoke-client', severity: 'low', order: 9, group: `${path}:${String(node.line)}`, label: 'InvokeClient',
-        title: 'The server waits for an answer that may never come',
-        detail: 'InvokeClient holds this thread until the player answers. A modified client never does.',
-        fix: 'Send a RemoteEvent and let the player answer with another one.',
+        title: t('The server waits for an answer that may never come', 'O servidor espera uma resposta que pode nunca chegar'),
+        detail: t('InvokeClient holds this thread until the player answers. A modified client never does.', 'InvokeClient segura esta thread até o jogador responder. Um cliente modificado nunca responde.'),
+        fix: t('Send a RemoteEvent and let the player answer with another one.', 'Envie um RemoteEvent e deixe o jogador responder com outro.'),
         code: null, above: null, before: null, after: null, also: [], payload: '', remote: '', file: path, line: node.line as number,
       });
     });

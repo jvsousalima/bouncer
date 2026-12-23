@@ -2,6 +2,8 @@ import '@fontsource-variable/big-shoulders';
 import '@fontsource-variable/red-hat-text';
 import '@fontsource-variable/red-hat-mono';
 import './style.css';
+import { onLanguage } from './switch.js';
+import { language, t } from '../language.js';
 import type { Attempt, HandlerReport, Report, SourceFile } from '../engine/attack.js';
 import { callOf, isSource } from '../engine/call.js';
 import { applyFix, canFix } from '../engine/fix.js';
@@ -69,14 +71,14 @@ function check(wait = 0): void {
       worker.onerror = () => {
         asked = 0;
         worker = null;
-        $('verdict').textContent = 'Bouncer broke on this code. Remove the last part you pasted and try again.';
+        $('verdict').textContent = t('Bouncer broke on this code. Remove the last part you pasted and try again.', 'O Bouncer quebrou com este código. Remova a última parte que você colou e tente de novo.');
       };
     }
     asked = Date.now();
-    worker.postMessage({ id: asked, files });
+    worker.postMessage({ id: asked, files, language: language() });
     const id = asked;
     setTimeout(() => {
-      if (asked === id) $('verdict').textContent = `Checking ${count(files.length, 'file')}…`;
+      if (asked === id) $('verdict').textContent = t(`Checking ${count(files.length, 'file')}…`, `Verificando ${count(files.length, 'arquivo')}…`);
     }, 300);
   }, wait);
 }
@@ -118,9 +120,7 @@ function view(index: number): void {
 
 function edit(text: string): void {
   files[open] = { ...files[open]!, source: text };
-  for (const example of document.querySelectorAll('#examples button')) {
-    example.setAttribute('aria-pressed', String(files.length === 1 && EXAMPLES.some(({ name, source: code }) => name === example.textContent && code === text)));
-  }
+  [...$('examples').children].forEach((example, i) => example.setAttribute('aria-pressed', String(files.length === 1 && EXAMPLES[i]!.source === text)));
 }
 
 function goTo(file: string, line: number): void {
@@ -169,8 +169,8 @@ function fix(handler: HandlerReport, finding: Finding): void {
 const RANK = { breach: 0, accepted: 1, refused: 2 };
 
 function stub(attempt: Attempt, handler: HandlerReport, i: number): HTMLLIElement {
-  const said = { breach: 'Got through', accepted: 'Did what it should', refused: 'Turned away' }[attempt.outcome];
-  const node = element('li', `stub ${attempt.outcome}`, element('code', '', attempt.payload || 'no arguments'), element('span', 'said', said));
+  const said = { breach: t('Got through', 'Passou'), accepted: t('Did what it should', 'Fez o que devia'), refused: t('Turned away', 'Barrada') }[attempt.outcome];
+  const node = element('li', `stub ${attempt.outcome}`, element('code', '', attempt.payload || t('no arguments', 'sem argumentos')), element('span', 'said', said));
   node.title = `${callOf(handler, attempt.payload)}\n${said}`;
   node.style.setProperty('--i', String(i));
   return node;
@@ -185,12 +185,12 @@ function card(handler: HandlerReport | null, finding: Finding): HTMLElement {
     node.append(element('p', 'change', element('span', 'what', label), element('span', 'from', show(before)), element('span', 'to', show(after))));
   }
   // The numbers are already above, so the sentence that repeats them goes.
-  const story = before !== null && after !== null ? detail.split(`${label} goes from`)[0]!.trim().replace(/:$/, '.') : detail;
+  const story = before !== null && after !== null ? detail.split(`${label} ${t('goes from', 'passa de')}`)[0]!.trim().replace(/:$/, '.') : detail;
   node.append(element('p', '', story), element('p', 'advice', advice));
   if (code) node.append(element('pre', 'code', code));
   const actions = element('div', 'actions');
-  if (handler && canFix(finding) && handler.door.inside !== handler.door.above) actions.append(button('Add this check', () => fix(handler, finding)));
-  actions.append(button(files.length > 1 ? `Show ${file.split('/').at(-1)}, line ${line}` : `Show line ${line}`, () => goTo(file, line)));
+  if (handler && canFix(finding) && handler.door.inside !== handler.door.above) actions.append(button(t('Add this check', 'Adicionar esta verificação'), () => fix(handler, finding)));
+  actions.append(button(files.length > 1 ? `${t('Show', 'Mostrar')} ${file.split('/').at(-1)}, ${t('line', 'linha')} ${line}` : `${t('Show line', 'Mostrar linha')} ${line}`, () => goTo(file, line)));
   node.append(actions);
   return node;
 }
@@ -199,14 +199,17 @@ function remote(handler: HandlerReport): HTMLElement {
   const node = element('section', 'remote');
   const sorted = [...handler.attempts].sort((a, b) => RANK[a.outcome] - RANK[b.outcome]);
   const through = sorted.filter(({ outcome }) => outcome === 'breach').length;
-  const tried = count(sorted.length, 'message');
-  node.append(element('h3', '', handler.remote), element('p', 'tally', through > 0 ? `${tried}, ${through} got through` : handler.findings.length > 0 ? tried : `${tried}, none got through`));
+  const tried = count(sorted.length, t('message', 'mensagem'), t('messages', 'mensagens'));
+  node.append(element('h3', '', handler.remote), element('p', 'tally', through > 0 ? `${tried}, ${through} ${t('got through', through === 1 ? 'passou' : 'passaram')}` : handler.findings.length > 0 ? tried : `${tried}, ${t('none got through', 'nenhuma passou')}`));
   const queue = element('ol', 'queue');
   queue.append(...sorted.slice(0, MAX_STUBS).map((attempt, i) => stub(attempt, handler, i)));
-  if (sorted.length > MAX_STUBS) queue.append(element('li', 'rest', `and ${sorted.length - MAX_STUBS} more`));
+  if (sorted.length > MAX_STUBS) queue.append(element('li', 'rest', t(`and ${sorted.length - MAX_STUBS} more`, `e mais ${sorted.length - MAX_STUBS}`)));
   node.append(queue);
   if (handler.blind.length > 0) {
-    node.append(element('p', 'blind', `It depends on ${handler.blind.slice(0, 3).join(', ')}, which ${handler.blind.length === 1 ? 'is' : 'are'} not in this code.`));
+    node.append(element('p', 'blind', t(
+      `It depends on ${handler.blind.slice(0, 3).join(', ')}, which ${handler.blind.length === 1 ? 'is' : 'are'} not in this code.`,
+      `Depende de ${handler.blind.slice(0, 3).join(', ')}, que não ${handler.blind.length === 1 ? 'está' : 'estão'} neste código.`,
+    )));
   }
   node.append(...handler.findings.map((finding) => card(handler, finding)));
   return node;
@@ -217,9 +220,9 @@ let shown = '';
 function render({ handlers, findings, problems }: Report): void {
   const holes = findings.length + handlers.reduce((n, handler) => n + handler.findings.length, 0);
   const verdict = $('verdict');
-  if (problems.length > 0 && handlers.length === 0) verdict.textContent = 'This code cannot be read yet';
-  else if (handlers.length === 0) verdict.textContent = 'No remotes here';
-  else verdict.textContent = holes === 0 ? 'Nobody got through' : `${count(holes, 'way')} to get through`;
+  if (problems.length > 0 && handlers.length === 0) verdict.textContent = t('This code cannot be read yet', 'Ainda não dá para ler este código');
+  else if (handlers.length === 0) verdict.textContent = t('No remotes here', 'Nenhum remote aqui');
+  else verdict.textContent = holes === 0 ? t('Nobody got through', 'Ninguém passou') : t(`${count(holes, 'way')} to get through`, `${count(holes, 'jeito')} de passar`);
   $('door').classList.toggle('open', holes > 0);
 
   const list = $('remotes');
@@ -230,9 +233,9 @@ function render({ handlers, findings, problems }: Report): void {
   const worst = [...handlers].sort((a, b) => Number(b.findings.length > 0) - Number(a.findings.length > 0));
   list.replaceChildren(
     ...problems.slice(0, 5).map(({ path, line, message }) =>
-      element('p', 'problem', button(files.length > 1 ? `${path}, line ${line}` : `Line ${line}`, () => goTo(path, line)), ` ${message}`)),
+      element('p', 'problem', button(files.length > 1 ? `${path}, ${t('line', 'linha')} ${line}` : `${t('Line', 'Linha')} ${line}`, () => goTo(path, line)), ` ${message}`)),
     ...(handlers.length === 0 && problems.length === 0
-      ? [element('p', 'empty', 'Bouncer looks for OnServerEvent and OnServerInvoke. Paste a script that has one of them, or open your whole project.')]
+      ? [element('p', 'empty', t('Bouncer looks for OnServerEvent and OnServerInvoke. Paste a script that has one of them, or open your whole project.', 'O Bouncer procura OnServerEvent e OnServerInvoke. Cole um script que tenha um deles, ou abra o projeto inteiro.'))]
       : []),
     ...worst.map(remote),
     ...findings.map((finding) => card(null, finding)),
@@ -242,11 +245,17 @@ function render({ handlers, findings, problems }: Report): void {
 
 // Controls
 
-$('examples').append(...EXAMPLES.map(({ name, source: code }) => button(name, () => {
+$('examples').append(...EXAMPLES.map(({ name, source: code }) => button(t(...name), () => {
   load([{ path: 'server.luau', source: code }]);
   edit(code);
-  history.replaceState(null, '', location.pathname);
+  history.replaceState(null, '', location.pathname + location.search);
 })));
+
+onLanguage(() => {
+  [...$('examples').children].forEach((example, i) => (example.textContent = t(...EXAMPLES[i]!.name)));
+  // The findings are written by the worker, so it reviews again.
+  check();
+});
 
 source.addEventListener('input', () => {
   arriving = false;
@@ -264,7 +273,7 @@ $<HTMLInputElement>('folder').addEventListener('change', async ({ target }) => {
   const chosen = [...input.files ?? []].filter((file) => isSource(file.webkitRelativePath));
   input.value = '';
   if (chosen.length === 0) {
-    $('verdict').textContent = 'There are no .lua or .luau files in that folder';
+    $('verdict').textContent = t('There are no .lua or .luau files in that folder', 'Não há arquivos .lua ou .luau nessa pasta');
     return;
   }
   const read = await Promise.all(chosen.map(async (file) => ({ path: file.webkitRelativePath.split('/').slice(1).join('/'), source: await file.text() })));
@@ -274,20 +283,19 @@ $<HTMLInputElement>('folder').addEventListener('change', async ({ target }) => {
 });
 
 function say(control: HTMLElement, text: string): void {
-  const before = control.dataset.label ??= control.textContent!;
   control.textContent = text;
-  setTimeout(() => (control.textContent = before), 1800);
+  setTimeout(() => (control.textContent = t(control.dataset.en!, control.dataset.pt!)), 1800);
 }
 
 $('share').addEventListener('click', async ({ currentTarget }) => {
   const control = currentTarget as HTMLElement;
   try {
-    const link = `${location.origin}${location.pathname}#code=${await pack(source.value)}`;
+    const link = `${location.origin}${location.pathname}${location.search}#code=${await pack(source.value)}`;
     history.replaceState(null, '', link);
     await navigator.clipboard.writeText(link);
-    say(control, 'Link copied');
+    say(control, t('Link copied', 'Link copiado'));
   } catch {
-    say(control, 'Copy it from the address bar');
+    say(control, t('Copy it from the address bar', 'Copie da barra de endereço'));
   }
 });
 
@@ -295,10 +303,10 @@ $('copy-workflow').addEventListener('click', async ({ currentTarget }) => {
   const control = currentTarget as HTMLElement;
   try {
     await navigator.clipboard.writeText(`${$('workflow').textContent}\n`);
-    say(control, 'Copied');
+    say(control, t('Copied', 'Copiado'));
   } catch {
     getSelection()?.selectAllChildren($('workflow'));
-    say(control, 'Press Ctrl+C');
+    say(control, t('Press Ctrl+C', 'Aperte Ctrl+C'));
   }
 });
 
@@ -309,7 +317,7 @@ async function begin(): Promise<void> {
     try {
       code = await unpack(shared);
     } catch {
-      history.replaceState(null, '', location.pathname);
+      history.replaceState(null, '', location.pathname + location.search);
     }
   }
   load([{ path: 'server.luau', source: code }]);

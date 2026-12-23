@@ -1,5 +1,6 @@
 export interface Example {
-  name: string;
+  /** In English and in Portuguese. */
+  name: [string, string];
   source: string;
 }
 
@@ -132,8 +133,8 @@ end)
 `;
 
 export const EXAMPLES: Example[] = [
-  { name: 'Shop', source: SHOP },
-  { name: 'Combat', source: COMBAT },
-  { name: 'Rewards', source: REWARDS },
-  { name: 'Safe shop', source: GUARDED },
+  { name: ['Shop', 'Loja'], source: SHOP },
+  { name: ['Combat', 'Combate'], source: COMBAT },
+  { name: ['Rewards', 'Recompensas'], source: REWARDS },
+  { name: ['Safe shop', 'Loja segura'], source: GUARDED },
 ];

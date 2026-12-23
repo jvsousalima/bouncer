@@ -1,5 +1,6 @@
 import type { Expr, FunctionExpr, Span, Stmt, TableItem } from './ast.js';
 import { LuauError, tokenize, type Token } from './lexer.js';
+import { t } from '../language.js';
 
 /** Left and right strength of each operator: a smaller right side makes it group to the right. */
 const BINARY: Record<string, [number, number]> = {
@@ -48,8 +49,8 @@ class Parser {
 
   private unexpected(expected?: string): never {
     const token = this.peek();
-    const found = token.kind === 'end' ? 'the end of the code' : `"${token.text}"`;
-    throw new LuauError(expected ? `Expected ${expected}, found ${found}.` : `Did not expect ${found} here.`, token.line);
+    const found = token.kind === 'end' ? t('the end of the code', 'o fim do código') : `"${token.text}"`;
+    throw new LuauError(expected ? t(`Expected ${expected}, found ${found}.`, `Esperava ${expected} e encontrei ${found}.`) : t(`Did not expect ${found} here.`, `Não esperava ${found} aqui.`), token.line);
   }
 
   private expect(text: string): Token {
@@ -60,7 +61,7 @@ class Parser {
 
   private name(): string {
     const token = this.peek();
-    if (token.kind !== 'name') this.unexpected('a name');
+    if (token.kind !== 'name') this.unexpected(t('a name', 'um nome'));
     this.at++;
     return token.text;
   }
@@ -71,7 +72,7 @@ class Parser {
   }
 
   private nest<T>(read: () => T): T {
-    if (++this.depth > MAX_DEPTH) throw new LuauError('This code is nested too deeply.', this.peek().line);
+    if (++this.depth > MAX_DEPTH) throw new LuauError(t('This code is nested too deeply.', 'Este código tem blocos demais, um dentro do outro.'), this.peek().line);
     const result = read();
     this.depth--;
     return result;
@@ -159,12 +160,12 @@ class Parser {
       this.expect('=');
       return { kind: 'assign', targets, values: this.expressions(), ...this.span(from) };
     }
-    if (target.kind !== 'call') this.unexpected('a call or "="');
+    if (target.kind !== 'call') this.unexpected(t('a call or "="', 'uma chamada ou "="'));
     return { kind: 'expression', value: target, ...this.span(from) };
   }
 
   private assignable(target: Expr): Expr {
-    if (target.kind !== 'name' && target.kind !== 'index') throw new LuauError('Cannot assign to this.', target.line);
+    if (target.kind !== 'name' && target.kind !== 'index') throw new LuauError(t('Cannot assign to this.', 'Não dá para atribuir um valor a isto.'), target.line);
     return target;
   }
 
